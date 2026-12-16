@@ -1,0 +1,26 @@
+node_modules/
+dist/
+.env
+*.log
+.DS_Store
+
+# All portal node_modules
+backend/node_modules/
+student-portal/node_modules/
+staff-portal/node_modules/
+admin-portal/node_modules/
+it-portal/node_modules/
+
+# Build outputs
+backend/dist/
+student-portal/dist/
+staff-portal/dist/
+admin-portal/dist/
+it-portal/dist/
+
+# Local env files
+backend/.env
+student-portal/.env
+staff-portal/.env
+admin-portal/.env
+it-portal/.env
