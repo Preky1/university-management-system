@@ -10,22 +10,24 @@ export interface AuthUser {
   portal: string;
 }
 
+// Extend Express Request — keep all original properties (query, body, params, etc.)
 export interface AuthRequest extends Request {
   user?: AuthUser;
 }
 
-export const authenticate = async (req: AuthRequest, res: Response, next: NextFunction) => {
+export const authenticate = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
     const authHeader = req.headers.authorization;
     if (!authHeader?.startsWith('Bearer ')) {
-      return res.status(401).json({ success: false, message: 'No token provided' });
+      res.status(401).json({ success: false, message: 'No token provided' });
+      return;
     }
 
     const token = authHeader.split(' ')[1];
-    const secret = process.env.JWT_SECRET!;
+    const secret = process.env.JWT_SECRET as string;
     const decoded = jwt.verify(token, secret) as { userId: string; role: Role; portal: string };
 
-    // Verify user still active in DB
+    // Verify user still exists and is active
     const { rows } = await query(
       `SELECT u.id, u.username, r.name as role, r.portal
        FROM users u
@@ -35,7 +37,8 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
     );
 
     if (rows.length === 0) {
-      return res.status(401).json({ success: false, message: 'Account not found or inactive' });
+      res.status(401).json({ success: false, message: 'Account not found or inactive' });
+      return;
     }
 
     req.user = {
@@ -47,30 +50,34 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
 
     next();
   } catch (err) {
-    return res.status(401).json({ success: false, message: 'Invalid or expired token' });
+    res.status(401).json({ success: false, message: 'Invalid or expired token' });
   }
 };
 
 export const requireRoles = (...roles: Role[]) => {
-  return (req: AuthRequest, res: Response, next: NextFunction) => {
+  return (req: AuthRequest, res: Response, next: NextFunction): void => {
     if (!req.user) {
-      return res.status(401).json({ success: false, message: 'Not authenticated' });
+      res.status(401).json({ success: false, message: 'Not authenticated' });
+      return;
     }
     if (!roles.includes(req.user.role)) {
-      return res.status(403).json({ success: false, message: 'Access denied: insufficient permissions' });
+      res.status(403).json({ success: false, message: 'Access denied: insufficient permissions' });
+      return;
     }
     next();
   };
 };
 
 export const requirePortal = (portal: string) => {
-  return (req: AuthRequest, res: Response, next: NextFunction) => {
+  return (req: AuthRequest, res: Response, next: NextFunction): void => {
     if (!req.user) {
-      return res.status(401).json({ success: false, message: 'Not authenticated' });
+      res.status(401).json({ success: false, message: 'Not authenticated' });
+      return;
     }
-    const allowedRoles = PORTAL_ROLES[portal] || [];
+    const allowedRoles: Role[] = PORTAL_ROLES[portal] || [];
     if (!allowedRoles.includes(req.user.role)) {
-      return res.status(403).json({ success: false, message: 'Access denied: wrong portal for this account' });
+      res.status(403).json({ success: false, message: 'Access denied: wrong portal for this account' });
+      return;
     }
     next();
   };
