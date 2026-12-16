@@ -1,0 +1,18 @@
+{
+  "name": "umis-frontend",
+  "version": "1.0.0",
+  "description": "UMIS Frontend — 4 portals (Student, Staff, Admin, IT)",
+  "private": true,
+  "scripts": {
+    "install:all":  "npm --prefix student-portal install && npm --prefix staff-portal install && npm --prefix admin-portal install && npm --prefix it-portal install",
+    "dev:student":  "npm --prefix student-portal run dev",
+    "dev:staff":    "npm --prefix staff-portal run dev",
+    "dev:admin":    "npm --prefix admin-portal run dev",
+    "dev:it":       "npm --prefix it-portal run dev",
+    "build:all":    "npm --prefix student-portal run build && npm --prefix staff-portal run build && npm --prefix admin-portal run build && npm --prefix it-portal run build",
+    "build:student":"npm --prefix student-portal run build",
+    "build:staff":  "npm --prefix staff-portal run build",
+    "build:admin":  "npm --prefix admin-portal run build",
+    "build:it":     "npm --prefix it-portal run build"
+  }
+}

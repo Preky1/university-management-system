@@ -4,14 +4,21 @@
   "description": "University Management Information System — monorepo root",
   "private": true,
   "scripts": {
-    "install:all": "npm --prefix backend install && npm --prefix student-portal install && npm --prefix staff-portal install && npm --prefix admin-portal install && npm --prefix it-portal install",
-    "dev:backend":  "npm --prefix backend run dev",
-    "dev:student":  "npm --prefix student-portal run dev",
-    "dev:staff":    "npm --prefix staff-portal run dev",
-    "dev:admin":    "npm --prefix admin-portal run dev",
-    "dev:it":       "npm --prefix it-portal run dev",
-    "build:all":    "npm --prefix backend run build && npm --prefix student-portal run build && npm --prefix staff-portal run build && npm --prefix admin-portal run build && npm --prefix it-portal run build",
-    "migrate":      "npm --prefix backend run migrate",
-    "seed":         "npm --prefix backend run seed"
+    "install:backend":  "npm --prefix backend install",
+    "install:frontend": "npm --prefix frontend run install:all",
+    "install:all":      "npm --prefix backend install && npm --prefix frontend run install:all",
+
+    "dev:backend":      "npm --prefix backend run dev",
+    "dev:student":      "npm --prefix frontend run dev:student",
+    "dev:staff":        "npm --prefix frontend run dev:staff",
+    "dev:admin":        "npm --prefix frontend run dev:admin",
+    "dev:it":           "npm --prefix frontend run dev:it",
+
+    "build:backend":    "npm --prefix backend run build",
+    "build:frontend":   "npm --prefix frontend run build:all",
+    "build:all":        "npm --prefix backend run build && npm --prefix frontend run build:all",
+
+    "migrate":          "npm --prefix backend run migrate",
+    "seed":             "npm --prefix backend run seed"
   }
 }
