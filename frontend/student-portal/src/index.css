@@ -5,37 +5,111 @@
 @layer base {
   * { box-sizing: border-box; }
   body {
-    @apply bg-gray-50 text-gray-900 font-sans;
+    @apply font-sans;
     margin: 0;
+    background-color: #131720;
+    color: #e2e8f0;
   }
 }
 
 @layer components {
+  /* ── Buttons ── */
   .btn-primary {
-    @apply bg-primary-700 hover:bg-primary-800 text-white font-semibold
-           px-4 py-2 rounded-lg transition-colors duration-150 disabled:opacity-50
-           disabled:cursor-not-allowed;
+    @apply font-semibold px-5 py-2.5 rounded-full transition-all duration-150
+           disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2;
+    background: linear-gradient(90deg, #2563eb, #3b82f6);
+    color: #fff;
   }
+  .btn-primary:hover { filter: brightness(1.1); }
+
+  .btn-green {
+    @apply font-semibold px-5 py-2.5 rounded-full transition-all duration-150
+           flex items-center justify-center gap-2 text-white;
+    background: linear-gradient(90deg, #16a34a, #22c55e);
+  }
+  .btn-green:hover { filter: brightness(1.1); }
+
+  .btn-orange {
+    @apply font-semibold px-5 py-2.5 rounded-full transition-all duration-150
+           flex items-center justify-center gap-2 text-white;
+    background: linear-gradient(90deg, #d97706, #f59e0b);
+  }
+  .btn-orange:hover { filter: brightness(1.1); }
+
+  .btn-red {
+    @apply font-semibold px-5 py-2.5 rounded-full transition-all duration-150
+           flex items-center justify-center gap-2 text-white;
+    background: linear-gradient(90deg, #dc2626, #ef4444);
+  }
+  .btn-red:hover { filter: brightness(1.1); }
+
   .btn-secondary {
-    @apply bg-white border border-gray-300 hover:bg-gray-50 text-gray-700
-           font-semibold px-4 py-2 rounded-lg transition-colors duration-150;
+    @apply font-semibold px-5 py-2.5 rounded-full border border-gray-600
+           text-gray-300 hover:border-gray-400 transition-all flex items-center justify-center gap-2;
+    background: rgba(255,255,255,0.05);
   }
+
+  /* ── Inputs ── */
   .input-field {
-    @apply w-full border border-gray-300 rounded-lg px-3 py-2 text-sm
-           focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent;
+    @apply w-full rounded-xl px-4 py-2.5 text-sm
+           focus:outline-none focus:ring-2 focus:ring-blue-500;
+    background: #1e2535;
+    border: 1px solid #2d3748;
+    color: #e2e8f0;
   }
+  .input-field::placeholder { color: #64748b; }
+  .input-field:focus { border-color: #3b82f6; }
+
+  /* ── Cards ── */
   .card {
-    @apply bg-white rounded-xl shadow-sm border border-gray-100 p-6;
+    @apply rounded-2xl p-5;
+    background: #1e2535;
+    border: 1px solid #2d3748;
   }
-  .stat-card {
-    @apply bg-white rounded-xl border border-gray-100 shadow-sm p-4;
+
+  .section-card {
+    @apply rounded-2xl p-5;
+    background: #1a2235;
+    border: 1px solid #2d3748;
   }
-  .badge {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+
+  /* ── Sidebar info block ── */
+  .sidebar-info-block {
+    @apply rounded-xl p-3 mb-2;
+    background: #252f42;
   }
-  .badge-green  { @apply badge bg-green-100 text-green-800; }
-  .badge-blue   { @apply badge bg-blue-100 text-blue-800; }
-  .badge-yellow { @apply badge bg-yellow-100 text-yellow-800; }
-  .badge-red    { @apply badge bg-red-100 text-red-800; }
-  .badge-gray   { @apply badge bg-gray-100 text-gray-700; }
+
+  /* ── Badge ── */
+  .badge { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium; }
+  .badge-green  { @apply badge; background: rgba(22,163,74,0.2);  color: #4ade80; }
+  .badge-blue   { @apply badge; background: rgba(37,99,235,0.2);  color: #60a5fa; }
+  .badge-yellow { @apply badge; background: rgba(217,119,6,0.2);  color: #fbbf24; }
+  .badge-red    { @apply badge; background: rgba(220,38,38,0.2);  color: #f87171; }
+  .badge-gray   { @apply badge; background: rgba(100,116,139,0.2); color: #94a3b8; }
+  .badge-cyan   { @apply badge; background: rgba(6,182,212,0.2);  color: #22d3ee; }
+
+  /* ── Table ── */
+  .data-table { @apply w-full text-sm; }
+  .data-table thead tr { @apply rounded-xl; background: #2563eb; color: #fff; }
+  .data-table thead th { @apply px-4 py-3 text-left font-semibold text-sm; }
+  .data-table tbody tr { @apply border-b; border-color: #2d3748; }
+  .data-table tbody tr:last-child { @apply border-0; }
+  .data-table tbody td { @apply px-4 py-3 text-gray-300; }
+  .data-table tbody tr:hover { background: #252f42; }
+
+  /* ── Section header ── */
+  .section-header {
+    @apply font-bold text-lg flex items-center gap-2 mb-4;
+    color: #e2e8f0;
+  }
+  .section-header svg { color: #38bdf8; }
+
+  /* ── Announcement banner ── */
+  .announce-banner {
+    @apply rounded-2xl p-5 mb-5;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  }
+
+  /* ── Cyan label (sidebar titles) ── */
+  .label-cyan { @apply text-sm font-bold mb-0.5; color: #38bdf8; }
 }
