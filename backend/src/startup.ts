@@ -368,6 +368,25 @@ CREATE INDEX IF NOT EXISTS idx_attendance_records_session ON attendance_records(
 CREATE INDEX IF NOT EXISTS idx_marks_student_course ON marks(student_id, course_id);
 CREATE INDEX IF NOT EXISTS idx_invoices_student ON invoices(student_id);
 CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id);
+
+CREATE TABLE IF NOT EXISTS password_reset_requests (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  username VARCHAR(100) NOT NULL,
+  email VARCHAR(255),
+  full_name VARCHAR(200),
+  reason TEXT,
+  portal VARCHAR(20),
+  status VARCHAR(20) DEFAULT 'pending',
+  processed_by UUID REFERENCES users(id),
+  processed_at TIMESTAMPTZ,
+  temp_password_hint TEXT,
+  it_notes TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_password_reset_user ON password_reset_requests(user_id);
+CREATE INDEX IF NOT EXISTS idx_password_reset_status ON password_reset_requests(status);
 `;
 
 // ── Run migrations ─────────────────────────────────────────

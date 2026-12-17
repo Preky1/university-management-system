@@ -4,7 +4,8 @@ import LoginPage from './pages/auth/LoginPage';
 import DashboardPage from './pages/dashboard/DashboardPage';
 import MonitoringPage from './pages/monitoring/MonitoringPage';
 import LogsPage from './pages/logs/LogsPage';
-import { Monitor, Activity, FileText, Terminal, LogOut, Menu, X } from 'lucide-react';
+import PasswordResetsPage from './pages/monitoring/PasswordResetsPage';
+import { Monitor, Activity, FileText, Terminal, LogOut, Menu, X, Key } from 'lucide-react';
 import { authStore, useAuth } from './store/authStore';
 import clsx from 'clsx';
 
@@ -15,9 +16,10 @@ function Layout() {
   const navigate = useNavigate();
 
   const nav = [
-    { to: '/dashboard',  label: 'Dashboard',     icon: Monitor  },
-    { to: '/monitoring', label: 'System Health',  icon: Activity },
-    { to: '/logs',       label: 'Audit Logs',     icon: FileText },
+    { to: '/dashboard',      label: 'Dashboard',       icon: Monitor  },
+    { to: '/monitoring',     label: 'System Health',   icon: Activity },
+    { to: '/password-resets',label: 'Password Resets', icon: Key      },
+    { to: '/logs',           label: 'Audit Logs',      icon: FileText },
   ];
 
   return (
@@ -122,9 +124,10 @@ export default function App() {
         element={isAuthenticated ? <Layout /> : <Navigate to="/login" replace />}
       >
         <Route index element={<Navigate to="/dashboard" replace />} />
-        <Route path="dashboard"  element={<DashboardPage />} />
-        <Route path="monitoring" element={<MonitoringPage />} />
-        <Route path="logs"       element={<LogsPage />} />
+        <Route path="dashboard"       element={<DashboardPage />} />
+        <Route path="monitoring"      element={<MonitoringPage />} />
+        <Route path="password-resets" element={<PasswordResetsPage />} />
+        <Route path="logs"            element={<LogsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
