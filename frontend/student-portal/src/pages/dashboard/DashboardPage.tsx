@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   BookOpen, Clock, FileText, CreditCard, Receipt,
   MessageSquare, Download, GraduationCap, AlertCircle,
+  Search, BarChart2,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../store/authStore';
@@ -39,12 +40,10 @@ export default function DashboardPage() {
     .filter((i) => i.status !== 'paid')
     .reduce((s, i) => s + parseFloat((i.balance as string) || '0'), 0);
 
-  const recentCourses = courses.slice(0, 3);
-
   return (
     <div className="max-w-5xl mx-auto space-y-5">
 
-      {/* ── Announcement banner ── */}
+      {/* ── Welcome banner — YOUR navy→blue gradient ── */}
       <div className="announce-banner">
         <h2 className="text-xl font-bold text-white mb-1">
           Welcome Back {firstName} 👋
@@ -56,13 +55,13 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      {/* ── Stats row ── */}
+      {/* ── Stats row — white cards ── */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: 'Enrolled Courses', value: courses.length, color: '#3b82f6' },
-          { label: 'Attendance',        value: `${avgAttendance}%`, color: avgAttendance >= 75 ? '#22c55e' : '#ef4444' },
-          { label: 'Outstanding Fees',  value: outstandingBalance > 0 ? outstandingBalance.toLocaleString() : 'Clear', color: outstandingBalance > 0 ? '#f59e0b' : '#22c55e' },
-          { label: 'Year of Study',     value: `Year ${(profile?.year_of_study as number) || 1}`, color: '#a78bfa' },
+          { label: 'Enrolled Courses', value: courses.length,            color: '#1d4ed8' },
+          { label: 'Avg Attendance',   value: `${avgAttendance}%`,       color: avgAttendance >= 75 ? '#16a34a' : '#dc2626' },
+          { label: 'Outstanding Fees', value: outstandingBalance > 0 ? outstandingBalance.toLocaleString() : 'All Clear', color: outstandingBalance > 0 ? '#d97706' : '#16a34a' },
+          { label: 'Year of Study',    value: `Year ${(profile?.year_of_study as number) || 1}`, color: '#152b47' },
         ].map((s) => (
           <div key={s.label} className="section-card">
             <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">{s.label}</p>
@@ -77,17 +76,18 @@ export default function DashboardPage() {
           <BookOpen size={20} /> My Classes
         </h3>
         <div className="flex gap-3 mb-4 flex-wrap">
-          <button onClick={() => navigate('/available-courses')} className="btn-green flex-1 min-w-[140px] py-3">
+          <button onClick={() => navigate('/available-courses')}
+            className="btn-primary flex-1 min-w-[150px] py-3">
             <Search size={15} /> View Available Classes
           </button>
-          <button onClick={() => navigate('/my-courses')} className="btn-orange flex-1 min-w-[140px] py-3">
+          <button onClick={() => navigate('/my-courses')}
+            className="btn-navy flex-1 min-w-[150px] py-3">
             <Clock size={15} /> Recent Classes
           </button>
         </div>
 
-        {/* Recent courses table */}
-        {recentCourses.length > 0 && (
-          <div className="overflow-x-auto rounded-xl" style={{ background: '#131720' }}>
+        {courses.length > 0 && (
+          <div className="overflow-x-auto rounded-xl border border-gray-100">
             <table className="data-table">
               <thead>
                 <tr>
@@ -98,16 +98,13 @@ export default function DashboardPage() {
                 </tr>
               </thead>
               <tbody>
-                {recentCourses.map((c) => (
-                  <tr
-                    key={c.id as string}
-                    className="cursor-pointer"
-                    onClick={() => navigate(`/my-courses/${c.id}`)}
-                  >
-                    <td className="font-mono text-blue-400">{c.code as string}</td>
+                {courses.slice(0, 5).map((c) => (
+                  <tr key={c.id as string} className="cursor-pointer"
+                      onClick={() => navigate(`/my-courses/${c.id}`)}>
+                    <td className="font-mono font-semibold text-primary-700">{c.code as string}</td>
                     <td>{c.title as string}</td>
                     <td>{c.credit_units as number}</td>
-                    <td><span className="badge badge-green">Active</span></td>
+                    <td><span className="badge badge-blue">Registered</span></td>
                   </tr>
                 ))}
               </tbody>
@@ -121,26 +118,28 @@ export default function DashboardPage() {
         <h3 className="section-header">
           <CreditCard size={20} /> Payments &amp; Installments
         </h3>
-        <div className="flex gap-3 flex-wrap">
-          <button onClick={() => navigate('/pay-fees')} className="btn-primary flex-1 min-w-[130px] py-3">
+        <div className="flex gap-3 flex-wrap mb-4">
+          <button onClick={() => navigate('/pay-fees')}
+            className="btn-primary flex-1 min-w-[130px] py-3">
             <CreditCard size={15} /> Pay Tuition
           </button>
-          <button onClick={() => navigate('/invoices')} className="btn-orange flex-1 min-w-[130px] py-3">
+          <button onClick={() => navigate('/invoices')}
+            className="btn-navy flex-1 min-w-[130px] py-3">
             <FileText size={15} /> Installments
           </button>
-          <button onClick={() => navigate('/payment-reports')} className="btn-green flex-1 min-w-[130px] py-3">
+          <button onClick={() => navigate('/payment-reports')}
+            className="btn-outline flex-1 min-w-[130px] py-3">
             <Clock size={15} /> Payment History
           </button>
         </div>
 
         {outstandingBalance > 0 && (
-          <div className="mt-4 flex items-center justify-between p-3 rounded-xl"
-               style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)' }}>
+          <div className="flex items-center justify-between p-3 rounded-xl bg-yellow-50 border border-yellow-200">
             <div className="flex items-center gap-2">
-              <AlertCircle size={16} className="text-yellow-400" />
-              <span className="text-sm text-yellow-300 font-medium">Tuition Fee Due</span>
+              <AlertCircle size={16} className="text-yellow-600" />
+              <span className="text-sm font-medium text-yellow-800">Tuition Fee Due</span>
             </div>
-            <span className="text-sm font-bold text-yellow-400">
+            <span className="text-sm font-bold text-yellow-700">
               {outstandingBalance.toLocaleString()}
             </span>
           </div>
@@ -153,26 +152,22 @@ export default function DashboardPage() {
           <Download size={20} /> Reports &amp; Documents
         </h3>
         <div className="grid grid-cols-2 gap-4">
-          <div className="rounded-xl p-4 text-center cursor-pointer hover:bg-white/5 transition-colors"
-               style={{ background: '#131720', border: '1px solid #2d3748' }}
+          <div className="border border-gray-100 rounded-xl p-4 text-center hover:border-primary-200 hover:bg-primary-50 transition-colors cursor-pointer"
                onClick={() => navigate('/marks')}>
-            <div className="w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3"
-                 style={{ background: 'rgba(37,99,235,0.2)' }}>
-              <BarChart2 size={24} className="text-blue-400" />
+            <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center mx-auto mb-3">
+              <BarChart2 size={24} className="text-primary-700" />
             </div>
-            <p className="text-sm font-semibold text-white mb-3">Consolidated Marksheet</p>
+            <p className="text-sm font-semibold text-gray-900 mb-3">Consolidated Marksheet</p>
             <button className="btn-primary w-full py-2 text-xs">
               <Download size={12} /> Download
             </button>
           </div>
-          <div className="rounded-xl p-4 text-center cursor-pointer hover:bg-white/5 transition-colors"
-               style={{ background: '#131720', border: '1px solid #2d3748' }}
+          <div className="border border-gray-100 rounded-xl p-4 text-center hover:border-primary-200 hover:bg-primary-50 transition-colors cursor-pointer"
                onClick={() => navigate('/payment-reports')}>
-            <div className="w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3"
-                 style={{ background: 'rgba(37,99,235,0.2)' }}>
-              <Receipt size={24} className="text-blue-400" />
+            <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center mx-auto mb-3">
+              <Receipt size={24} className="text-primary-700" />
             </div>
-            <p className="text-sm font-semibold text-white mb-3">Payments Report</p>
+            <p className="text-sm font-semibold text-gray-900 mb-3">Payments Report</p>
             <button className="btn-primary w-full py-2 text-xs">
               <Download size={12} /> Download
             </button>
@@ -186,10 +181,13 @@ export default function DashboardPage() {
           <MessageSquare size={20} /> Requests
         </h3>
         <div className="flex gap-3 flex-wrap">
-          <button onClick={() => navigate('/requests')} className="btn-orange flex-1 min-w-[130px] py-3">
+          <button onClick={() => navigate('/requests')}
+            className="btn-navy flex-1 min-w-[130px] py-3">
             <MessageSquare size={15} /> + New Request
           </button>
-          <button onClick={() => navigate('/requests')} className="btn-red flex-1 min-w-[130px] py-3">
+          <button onClick={() => navigate('/requests')}
+            className="flex-1 min-w-[130px] py-3 rounded-full font-semibold text-white flex items-center justify-center gap-2 transition-all"
+            style={{ background: '#dc2626' }}>
             <FileText size={15} /> Academic Appeal
           </button>
         </div>
@@ -201,7 +199,7 @@ export default function DashboardPage() {
           <h3 className="section-header">
             <GraduationCap size={20} /> Registered Courses
           </h3>
-          <div className="overflow-x-auto rounded-xl" style={{ background: '#131720' }}>
+          <div className="overflow-x-auto rounded-xl border border-gray-100">
             <table className="data-table">
               <thead>
                 <tr>
@@ -216,11 +214,11 @@ export default function DashboardPage() {
                 {courses.map((c) => (
                   <tr key={c.id as string} className="cursor-pointer"
                       onClick={() => navigate(`/my-courses/${c.id}`)}>
-                    <td className="font-mono text-blue-400 font-semibold">{c.code as string}</td>
-                    <td className="text-gray-200">{c.title as string}</td>
+                    <td className="font-mono font-semibold text-primary-700">{c.code as string}</td>
+                    <td className="text-gray-800">{c.title as string}</td>
                     <td>{c.credit_units as number}</td>
-                    <td className="text-gray-400 text-xs">{c.semester_name as string || '—'}</td>
-                    <td><span className="badge badge-green">Registered</span></td>
+                    <td className="text-gray-500 text-xs">{(c.semester_name as string) || '—'}</td>
+                    <td><span className="badge badge-blue">Registered</span></td>
                   </tr>
                 ))}
               </tbody>
@@ -229,21 +227,5 @@ export default function DashboardPage() {
         </div>
       )}
     </div>
-  );
-}
-
-// Local icon imports used in component
-function BarChart2({ size, className }: { size: number; className?: string }) {
-  return (
-    <svg width={size} height={size} className={className} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-      <line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" />
-    </svg>
-  );
-}
-function Search({ size, className }: { size: number; className?: string }) {
-  return (
-    <svg width={size} height={size} className={className} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-      <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-    </svg>
   );
 }

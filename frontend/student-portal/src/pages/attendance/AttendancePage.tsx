@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { CheckCircle, XCircle, Clock, AlertCircle } from 'lucide-react';
+import { Calendar, CheckCircle, XCircle, Clock, AlertCircle } from 'lucide-react';
 import api from '../../services/api';
 
 interface AttendanceRow {
@@ -14,36 +14,38 @@ export default function AttendancePage() {
     queryFn: () => api.get('/attendance/student/me').then((r) => r.data.data),
   });
 
-  if (isLoading) return <div className="flex items-center justify-center h-64"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500" /></div>;
+  if (isLoading) return <div className="flex items-center justify-center h-64"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-700" /></div>;
 
   return (
     <div className="max-w-4xl mx-auto space-y-5">
       <div className="announce-banner">
-        <h1 className="text-xl font-bold text-white">Attendance</h1>
+        <h1 className="text-xl font-bold text-white flex items-center gap-2">
+          <Calendar size={22} /> Attendance
+        </h1>
         <p className="text-blue-100 text-sm mt-0.5">Session history, totals and percentages</p>
       </div>
 
       {attendance.some((a) => parseFloat(a.attendance_percentage) < 75) && (
-        <div className="rounded-xl p-4 flex items-start gap-3"
-             style={{ background: 'rgba(220,38,38,0.1)', border: '1px solid rgba(220,38,38,0.3)' }}>
-          <AlertCircle size={18} className="text-red-400 mt-0.5" />
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
+          <AlertCircle size={18} className="text-red-500 mt-0.5" />
           <div>
-            <p className="text-sm font-semibold text-red-400">Low attendance warning</p>
-            <p className="text-xs text-red-300 mt-0.5">Some courses are below 75% minimum. Contact your lecturer.</p>
+            <p className="text-sm font-semibold text-red-700">Low attendance warning</p>
+            <p className="text-xs text-red-600 mt-0.5">Some courses are below 75% minimum. Contact your lecturer.</p>
           </div>
         </div>
       )}
 
       {attendance.length === 0 ? (
         <div className="section-card text-center py-12">
-          <p className="text-gray-500">No attendance records found.</p>
+          <Calendar size={48} className="text-gray-200 mx-auto mb-3" />
+          <p className="text-gray-400">No attendance records found.</p>
         </div>
       ) : (
         <div className="section-card overflow-x-auto p-0">
           <table className="data-table">
             <thead>
               <tr>
-                <th>Course Code</th>
+                <th>Code</th>
                 <th>Course Name</th>
                 <th className="text-center">Total</th>
                 <th className="text-center">Present</th>
@@ -55,29 +57,30 @@ export default function AttendancePage() {
             <tbody>
               {attendance.map((row) => {
                 const pct = parseFloat(row.attendance_percentage || '0');
-                const color = pct >= 75 ? '#22c55e' : pct >= 60 ? '#f59e0b' : '#ef4444';
                 return (
                   <tr key={row.code}>
-                    <td className="font-mono text-blue-400 font-semibold">{row.code}</td>
-                    <td className="text-gray-200">{row.title}</td>
+                    <td className="font-mono font-semibold text-primary-700">{row.code}</td>
+                    <td>{row.title}</td>
                     <td className="text-center">{row.total_sessions}</td>
                     <td className="text-center">
-                      <span className="flex items-center justify-center gap-1 text-green-400">
+                      <span className="inline-flex items-center gap-1 text-green-600">
                         <CheckCircle size={12} /> {row.present_count}
                       </span>
                     </td>
                     <td className="text-center">
-                      <span className="flex items-center justify-center gap-1 text-yellow-400">
+                      <span className="inline-flex items-center gap-1 text-yellow-600">
                         <Clock size={12} /> {row.late_count}
                       </span>
                     </td>
                     <td className="text-center">
-                      <span className="flex items-center justify-center gap-1 text-red-400">
+                      <span className="inline-flex items-center gap-1 text-red-500">
                         <XCircle size={12} /> {row.absent_count}
                       </span>
                     </td>
                     <td className="text-center">
-                      <span className="font-bold text-sm" style={{ color }}>{pct}%</span>
+                      <span className={`text-sm font-bold ${pct >= 75 ? 'text-green-600' : pct >= 60 ? 'text-yellow-600' : 'text-red-600'}`}>
+                        {pct}%
+                      </span>
                     </td>
                   </tr>
                 );

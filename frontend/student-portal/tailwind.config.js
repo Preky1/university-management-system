@@ -5,16 +5,19 @@ export default {
     extend: {
       fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
       colors: {
-        dark: {
-          900: '#0f1117',
-          800: '#131720',
-          700: '#1a2235',
-          600: '#1e2535',
-          500: '#252f42',
-          400: '#2d3748',
+        navy: {
+          800: '#1e3a5f',
+          900: '#152b47',
+        },
+        primary: {
+          50:  '#eff6ff',
+          100: '#dbeafe',
+          500: '#3b82f6',
+          600: '#2563eb',
+          700: '#1d4ed8',
+          800: '#1e40af',
         },
       },
-      borderRadius: { '2xl': '1rem', '3xl': '1.5rem' },
     },
   },
   plugins: [],
