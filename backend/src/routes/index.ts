@@ -8,6 +8,8 @@ import requestRoutes from './request.routes';
 import userRoutes from './user.routes';
 import notificationRoutes from './notification.routes';
 
+import admissionsRoutes from './admissions.routes';
+
 const router = Router();
 
 router.use('/auth', authRoutes);
@@ -18,5 +20,6 @@ router.use('/finance', financeRoutes);
 router.use('/requests', requestRoutes);
 router.use('/users', userRoutes);
 router.use('/notifications', notificationRoutes);
+router.use('/admissions', admissionsRoutes);
 
 export default router;

@@ -387,6 +387,52 @@ CREATE TABLE IF NOT EXISTS password_reset_requests (
 
 CREATE INDEX IF NOT EXISTS idx_password_reset_user ON password_reset_requests(user_id);
 CREATE INDEX IF NOT EXISTS idx_password_reset_status ON password_reset_requests(status);
+
+CREATE TABLE IF NOT EXISTS admission_applications (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  application_number VARCHAR(30) UNIQUE NOT NULL,
+  -- Personal info
+  first_name VARCHAR(100) NOT NULL,
+  last_name VARCHAR(100) NOT NULL,
+  date_of_birth DATE,
+  gender VARCHAR(10),
+  nationality VARCHAR(100),
+  marital_status VARCHAR(30),
+  place_of_birth TEXT,
+  email VARCHAR(255) NOT NULL,
+  phone VARCHAR(30),
+  emergency_phone VARCHAR(30),
+  disabilities TEXT,
+  id_passport_no VARCHAR(50),
+  father_name VARCHAR(200),
+  mother_name VARCHAR(200),
+  country_of_residence VARCHAR(100),
+  residence_place TEXT,
+  -- Academic background
+  institution_name VARCHAR(300),
+  year_of_passing VARCHAR(10),
+  combination TEXT,
+  principal_passes VARCHAR(20),
+  degree_cert_number VARCHAR(100),
+  obtained_country VARCHAR(100),
+  -- Programme requested
+  admission_level VARCHAR(50),
+  faculty VARCHAR(200),
+  programme VARCHAR(200),
+  department VARCHAR(200),
+  time_study VARCHAR(50),
+  how_known VARCHAR(200),
+  -- Status
+  status VARCHAR(30) DEFAULT 'pending',
+  status_message TEXT,
+  reviewed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_admission_app_number ON admission_applications(application_number);
+CREATE INDEX IF NOT EXISTS idx_admission_status ON admission_applications(status);
+CREATE INDEX IF NOT EXISTS idx_admission_email ON admission_applications(email);
 `;
 
 // ── Run migrations ─────────────────────────────────────────
