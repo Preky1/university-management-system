@@ -96,12 +96,7 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <p className="text-xs text-gray-400 mt-6 text-center">
-            Staff or admin?{' '}
-            <a href={`${import.meta.env.VITE_STAFF_URL || '#'}`} className="text-primary-600 hover:underline">
-              Go to Staff Portal
-            </a>
-          </p>
+
         </div>
 
         <p className="text-center text-blue-200 text-xs mt-6">
