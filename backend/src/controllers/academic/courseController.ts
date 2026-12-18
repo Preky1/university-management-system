@@ -143,13 +143,16 @@ export const getMyCourses = async (req: AuthRequest, res: Response, next: NextFu
     if (role === ROLES.STUDENT) {
       ({ rows } = await query(
         `SELECT c.*, ce.status as enrollment_status, ce.enrolled_at,
-                d.name as department_name, s.name as semester_name
+                d.name as department_name, s.name as semester_name,
+                p.name as programme_name, f.name as faculty_name
          FROM courses c
          JOIN course_enrollments ce ON ce.course_id = c.id
          LEFT JOIN departments d ON d.id = c.department_id
          LEFT JOIN semesters s ON s.id = c.semester_id
+         LEFT JOIN programmes p ON p.id = c.programme_id
+         LEFT JOIN faculties f ON f.id = d.faculty_id
          WHERE ce.student_id = $1 AND ce.status = 'active'
-         ORDER BY c.code`,
+         ORDER BY ce.enrolled_at DESC`,
         [userId]
       ));
     } else if (role === ROLES.LECTURER) {

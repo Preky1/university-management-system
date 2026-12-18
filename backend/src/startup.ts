@@ -521,9 +521,10 @@ async function runSeed() {
       ['itsupport','it@umis.edu',itHash,roleMap[ROLES.IT_SUPPORT]]
     );
 
-    const studentId  = sr[0]?.id;
-    const lecturerId = lr[0]?.id;
-    const hodId      = hr[0]?.id;
+    // Always resolve IDs — look up if INSERT returned nothing (user already existed)
+    const studentId  = sr[0]?.id  || (await client.query(`SELECT id FROM users WHERE username='28067/2024'`)).rows[0]?.id;
+    const lecturerId = lr[0]?.id  || (await client.query(`SELECT id FROM users WHERE username='lecturer01'`)).rows[0]?.id;
+    const hodId      = hr[0]?.id  || (await client.query(`SELECT id FROM users WHERE username='hod.cis'`)).rows[0]?.id;
 
     // ── 3. CAMPUS + FACULTY + DEPARTMENT ─────────────────
     const { rows: campusRows } = await client.query(
@@ -574,17 +575,23 @@ async function runSeed() {
     if (lecturerId) {
       await client.query(
         `INSERT INTO staff_profiles (user_id,staff_id,first_name,last_name,department_id,faculty_id,employment_type,specialization)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (user_id) DO NOTHING`,
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+         ON CONFLICT (user_id) DO UPDATE SET
+           first_name=EXCLUDED.first_name, last_name=EXCLUDED.last_name,
+           department_id=EXCLUDED.department_id, faculty_id=EXCLUDED.faculty_id,
+           specialization=EXCLUDED.specialization`,
         [lecturerId,'STAFF-001','Marceline','Uwiragiye',deptId,facultyId,'Full-time','Software Engineering']
       );
     }
     if (hodId) {
       await client.query(
         `INSERT INTO staff_profiles (user_id,staff_id,first_name,last_name,department_id,faculty_id,employment_type,specialization)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (user_id) DO NOTHING`,
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+         ON CONFLICT (user_id) DO UPDATE SET
+           first_name=EXCLUDED.first_name, last_name=EXCLUDED.last_name,
+           department_id=EXCLUDED.department_id, faculty_id=EXCLUDED.faculty_id`,
         [hodId,'STAFF-002','Robert','Kabera',deptId,facultyId,'Full-time','Database Systems']
       );
-      // set HOD on department
       await client.query(`UPDATE departments SET hod_id=$1 WHERE id=$2`,[hodId,deptId]);
     }
 
@@ -595,15 +602,26 @@ async function runSeed() {
            (user_id,registration_number,first_name,last_name,gender,phone,
             programme_id,department_id,faculty_id,year_of_study,admission_date,student_status)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
-         ON CONFLICT (user_id) DO NOTHING`,
+         ON CONFLICT (user_id) DO UPDATE SET
+           first_name     = EXCLUDED.first_name,
+           last_name      = EXCLUDED.last_name,
+           gender         = EXCLUDED.gender,
+           phone          = EXCLUDED.phone,
+           programme_id   = EXCLUDED.programme_id,
+           department_id  = EXCLUDED.department_id,
+           faculty_id     = EXCLUDED.faculty_id,
+           year_of_study  = EXCLUDED.year_of_study,
+           admission_date = EXCLUDED.admission_date,
+           student_status = EXCLUDED.student_status`,
         [studentId,'28067/2024','Cornelius','Chon','Male','+250788123456',
          programmeId,deptId,facultyId,1,'2024-09-01','active']
       );
     }
 
     if (!studentId || !lecturerId) {
-      console.log('[startup] ✅ Seed done (users already existed, skipping demo data).');
+      console.log('[startup] ⚠️  Could not resolve student or lecturer ID — skipping demo data');
       return;
+    }
     }
 
     // ── 8. COURSES (6 courses for Semester 1) ────────────
@@ -642,10 +660,21 @@ async function runSeed() {
     }
 
     // ── 10. ENROLL STUDENT IN ALL 6 COURSES ──────────────
+    // Use different enrolled_at times so "recently accessed" shows BCS101410 first
+    const enrollTimes = [
+      'NOW()',                           // BCS101410 — most recent
+      'NOW() - interval \'2 hours\'',
+      'NOW() - interval \'1 day\'',
+      'NOW() - interval \'2 days\'',
+      'NOW() - interval \'3 days\'',
+      'NOW() - interval \'5 days\'',
+    ];
+    let enrollIdx = 0;
     for (const cid of Object.values(courseIds)) {
+      const t = enrollTimes[enrollIdx++] || 'NOW()';
       await client.query(
-        `INSERT INTO course_enrollments (student_id,course_id,enrolled_by,status)
-         VALUES ($1,$2,$3,'active') ON CONFLICT (student_id,course_id) DO NOTHING`,
+        `INSERT INTO course_enrollments (student_id,course_id,enrolled_by,status,enrolled_at)
+         VALUES ($1,$2,$3,'active',${t}) ON CONFLICT (student_id,course_id) DO UPDATE SET enrolled_at=${t}`,
         [studentId, cid, hodId || lecturerId]
       );
     }
@@ -713,14 +742,15 @@ async function runSeed() {
         if (!compId) continue;
         await client.query(
           `INSERT INTO marks (student_id,course_id,component_id,marks_obtained,entered_by)
-           VALUES ($1,$2,$3,$4,$5) ON CONFLICT (student_id,component_id) DO NOTHING`,
+           VALUES ($1,$2,$3,$4,$5)
+           ON CONFLICT (student_id,component_id) DO UPDATE SET marks_obtained=$4, entered_by=$5`,
           [studentId,cid,compId,marksObtained,lecturerId]
         );
       }
     }
 
     // ── 13. GRADE SHEETS (published so student can see marks) ──
-    for (const [code, cid] of Object.entries(courseIds)) {
+    for (const [, cid] of Object.entries(courseIds)) {
       await client.query(
         `INSERT INTO grade_sheets (course_id,lecturer_id,semester_id,academic_year_id,
            status,submitted_at,hod_reviewed_by,hod_reviewed_at,published_by,published_at)
@@ -805,17 +835,27 @@ async function runSeed() {
       );
     }
 
-    // ── 17. NOTIFICATION for student ──────────────────────
+    // ── 17. NOTIFICATIONS for student ─────────────────────
     if (studentId) {
+      // Delete old demo notifications and re-insert fresh ones
+      await client.query(
+        `DELETE FROM notifications WHERE user_id=$1 AND module IN ('marks','finance','attendance')`,
+        [studentId]
+      );
       await client.query(
         `INSERT INTO notifications (user_id,title,message,type,module,is_read)
-         VALUES ($1,$2,$3,'success','marks',false) ON CONFLICT DO NOTHING`,
+         VALUES ($1,$2,$3,'success','marks',false)`,
         [studentId,'Results Published','Your Semester 1 results have been published. Log in to view your marks.']
       );
       await client.query(
         `INSERT INTO notifications (user_id,title,message,type,module,is_read)
-         VALUES ($1,$2,$3,'warning','finance',false) ON CONFLICT DO NOTHING`,
+         VALUES ($1,$2,$3,'warning','finance',false)`,
         [studentId,'Outstanding Balance','You have an outstanding balance of 250,000. Please clear your fees before the deadline.']
+      );
+      await client.query(
+        `INSERT INTO notifications (user_id,title,message,type,module,is_read)
+         VALUES ($1,$2,$3,'info','attendance',false)`,
+        [studentId,'Attendance Warning','Your attendance in CS401 (Computer Networks) is at 72%. Minimum required is 75%.']
       );
     }
 

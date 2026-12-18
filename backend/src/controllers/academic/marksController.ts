@@ -73,12 +73,15 @@ export const getMyMarks = async (req: AuthRequest, res: Response, next: NextFunc
       SELECT c.code, c.title, c.credit_units,
              ac.name as component, ac.max_marks, ac.weight_percent, ac.sort_order,
              m.marks_obtained, m.remarks,
-             gs.status as grade_sheet_status, gs.published_at
+             gs.status as grade_sheet_status, gs.published_at,
+             sp.first_name as lecturer_first, sp.last_name as lecturer_last
       FROM course_enrollments ce
       JOIN courses c ON c.id = ce.course_id
       LEFT JOIN assessment_components ac ON ac.course_id = ce.course_id
       LEFT JOIN marks m ON m.student_id = ce.student_id AND m.component_id = ac.id
       LEFT JOIN grade_sheets gs ON gs.course_id = ce.course_id
+      LEFT JOIN course_assignments ca ON ca.course_id = ce.course_id AND ca.is_active = true
+      LEFT JOIN staff_profiles sp ON sp.user_id = ca.lecturer_id
       WHERE ce.student_id = $1 AND ce.status = 'active'
         AND (gs.status = 'published' OR gs.status IS NULL)
     `;
