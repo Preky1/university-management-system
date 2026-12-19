@@ -622,7 +622,6 @@ async function runSeed() {
       console.log('[startup] ⚠️  Could not resolve student or lecturer ID — skipping demo data');
       return;
     }
-    }
 
     // ── 8. COURSES (6 courses for Semester 1) ────────────
     const coursesData = [
